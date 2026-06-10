@@ -1,0 +1,28 @@
+name: ETL Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  schedule:
+    - cron: '0 6 * * *' # daily at 06:00 UTC
+
+jobs:
+  run-etl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run ETL
+        run: python -m automarket.src.etl
+      - name: Upload outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: automarket-output
+          path: automarket/output
